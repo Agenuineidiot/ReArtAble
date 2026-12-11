@@ -10,4 +10,4 @@ while IFS= read -r path; do
 done < "$state/files"
 rm -f "$state/renderer" "$state/uninstall.sh" "$state/files"
 rmdir "$state"
-echo "Removed Move Drawing Tools V1.05. The stock drawing app is active."
+echo "Removed ReArtAble V1.05. The stock drawing app is active."

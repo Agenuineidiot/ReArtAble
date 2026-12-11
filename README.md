@@ -1,4 +1,4 @@
-# Move Drawing Tools · V1.05
+# ReArtAble · V1.05
 
 Unofficial drawing tools for the **reMarkable Paper Pro Move running software 3.29.1.0, build 20261028104944**. The release uses the native drawing app and Xovi. It includes mirror and four-way symmetry, editable Bézier previews, Lazy Pen smoothing, shapes, lasso and shape fills, full-page grids, screen refresh, wax pencil colors, translucent Sketch fountain pen colors, and white shading.
 
@@ -50,7 +50,7 @@ If developer mode is already enabled, skip the reset. Otherwise follow the offic
 
 4. **Optional:** TripleTap lets you start Xovi from the tablet after reboot by pressing the power button three times. Follow its installation and configuration instructions if you want that shortcut. The USB launch command below also works. [TripleTap installation tutorial](https://github.com/rmitchellscott/xovi-tripletap#installation)
 
-## 4. Download and install Move Drawing Tools
+## 4. Download and install ReArtAble
 
 This package is for a fresh installation of these drawing tools. The installer checks for conflicting files before it writes anything. Owners of a development build should keep their existing restore snapshot. The renderer is built from a copy of the tablet’s own application and verified against the tested result.
 
