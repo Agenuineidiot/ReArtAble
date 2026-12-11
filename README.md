@@ -1,10 +1,22 @@
-# ReArtAble · V1.05
+# ReArtAble · V1.06
 
 Unofficial drawing tools for the **reMarkable Paper Pro Move running software 3.29.1.0, build 20261028104944**. The release uses the native drawing app and Xovi. It includes mirror and four-way symmetry, editable Bézier previews, Lazy Pen smoothing, shapes, lasso and shape fills, full-page grids, screen refresh, wax pencil colors, translucent Sketch fountain pen colors, and white shading.
 
 > **Read before installing.** You are hacking your tablet. Enabling developer mode requires a factory reset that erases locally stored files and reduces security protections. A modification or incompatible update can leave your drawing app unusable and require software recovery. Check your backups before proceeding. **Use this project at your own risk. I provide it as-is, without warranty. To the extent permitted by law, I accept no responsibility for device damage, lost drawings or data, downtime, or other losses resulting from installation, use, or removal.** This is an independent community project. See reMarkable’s own explanation of warranty coverage and developer mode. [Developer mode and its risks](https://support.remarkable.com/articles/Knowledge/Developer-mode)
 
 **Planning to draw away from your computer? Install TripleTap during setup.** ReArtAble stays installed through a reboot, but the tablet starts in stock mode. Once the home screen appears, press the power button three times quickly and wait for the drawing app to reopen. You can then use ReArtAble offline until the next reboot. Waking the tablet from sleep does not require another triple press. [TripleTap installation guide](https://github.com/rmitchellscott/xovi-tripletap#installation)
+
+## Changelog
+
+### V1.06
+
+Translucent lasso and shape fills now store two endpoints per straight horizontal row. On the same 500-row test fill, the drawing tool submitted 1,998 points, down from 21,498 in V1.05 (about 91% fewer). White translucent lasso fills on black paper looked the same in tablet testing and felt faster to draw. Redraw time was not benchmarked. The fill still accepts up to 22,500 anchors.
+
+If you installed V1.05 using the public installer, close your notebook and run its saved uninstall script before following the V1.06 installation steps. On the tablet, run `sh /home/root/.move-drawing-tools-v1.05/uninstall.sh`.
+
+### V1.05
+
+Added the adjustable full-page Grid and updated the Shapes, Bézier and symmetry editors.
 
 ## Features
 
@@ -38,7 +50,7 @@ These options live in the regular pen color palettes.
 
 If developer mode is already enabled, skip the reset. Otherwise follow the official steps for your Move, complete setup after the reset, pair your account again and allow your files to sync. The same guide shows where to find your tablet’s own SSH username and password. Keep the password private. [Developer mode and SSH credentials](https://support.remarkable.com/articles/Knowledge/Developer-mode)
 
-**After enabling developer mode, we recommend turning off automatic software updates on the tablet.** Open **Settings → General → Software** and switch automatic updates off. ReArtAble V1.05 was tested on firmware **3.29.1.0**. An automatic firmware update can stop the drawing tools from working. Before updating manually, check that a ReArtAble release supports the exact version you plan to install. While updates are off, security fixes also wait until you update manually. [ReArtAble releases](https://github.com/Agenuineidiot/ReArtAble/releases)
+**After enabling developer mode, we recommend turning off automatic software updates on the tablet.** Open **Settings → General → Software** and switch automatic updates off. ReArtAble V1.06 was tested on firmware **3.29.1.0**. An automatic firmware update can stop the drawing tools from working. Before updating manually, check that a ReArtAble release supports the exact version you plan to install. While updates are off, security fixes also wait until you update manually. [ReArtAble releases](https://github.com/Agenuineidiot/ReArtAble/releases)
 
 1. Connect the tablet directly to your computer by USB. On Windows open **Start → PowerShell**. On Mac open **Applications → Utilities → Terminal**. Type the following command on the **computer** and press Enter.
 
@@ -84,21 +96,21 @@ This package is for a fresh installation of these drawing tools. The installer c
 2. Close any open notebook on the tablet. Finish or cancel pending shape and curve previews. **On the computer**, run each line below. The first command prepares an upload folder; the second copies the package. The letter in `-O` is a capital O.
 
    ```sh
-   ssh root@10.11.99.1 "mkdir -p /home/root/move-tools-package-v1.05"
-   scp -O -r payload FILES PACKAGE.sha256 renderer-delta.sh install.sh uninstall.sh root@10.11.99.1:/home/root/move-tools-package-v1.05/
+   ssh root@10.11.99.1 "mkdir -p /home/root/move-tools-package-v1.06"
+   scp -O -r payload FILES PACKAGE.sha256 renderer-delta.sh install.sh uninstall.sh root@10.11.99.1:/home/root/move-tools-package-v1.06/
    ssh root@10.11.99.1
    ```
 
 3. **On the tablet**, check compatibility and package integrity first.
 
    ```sh
-   cd /home/root/move-tools-package-v1.05
+   cd /home/root/move-tools-package-v1.06
    sh install.sh --check
    ```
 
    Continue only after **Compatibility and package checks passed.** A mismatch means stop. Changing the version or checksum in the script can let incompatible code run.
 
-4. **On the tablet**, install and start the tools. Wait for the **Installed V1.05** message before starting Xovi. Starting Xovi reloads the drawing app.
+4. **On the tablet**, install and start the tools. Wait for the **Installed V1.06** message before starting Xovi. Starting Xovi reloads the drawing app.
 
    ```sh
    sh install.sh
@@ -113,7 +125,7 @@ This package is for a fresh installation of these drawing tools. The installer c
 - **To uninstall this package**, close your notebook, sign in with SSH, and run the command below on the tablet. It returns to the stock app and removes the files recorded by this installer. Xovi, Qt Resource Rebuilder, and TripleTap have their own upstream uninstall procedures. The upload folder can be kept for future use.
 
   ```sh
-  sh /home/root/.move-drawing-tools-v1.05/uninstall.sh
+  sh /home/root/.move-drawing-tools-v1.06/uninstall.sh
   ```
 
 - **If the screen goes blank after starting Xovi**, try the stock command over USB first. If the tablet is unresponsive, use the manufacturer’s recovery instructions and review the data-loss warning. [Software recovery](https://support.remarkable.com/articles/Knowledge/Software-recovery)
@@ -121,4 +133,4 @@ This package is for a fresh installation of these drawing tools. The installer c
 
 ## Release verification
 
-The installed V1.05 feature set was tested on a Paper Pro Move. The public package was assembled from that snapshot. The renderer delta was applied to the matching stock binary on a computer and reproduced the exact installed renderer hash. A clean installation of this public installer on a second tablet is still unverified. Reports are most useful with the model, software version, exact error and step number. Keep developer passwords and private notebook files out of issue reports.
+The installed V1.06 feature set was tested on a Paper Pro Move. The public package was assembled from that snapshot. The renderer delta was applied to the matching stock binary on a computer and reproduced the exact installed renderer hash. A clean installation of this public installer on a second tablet is still unverified. Reports are most useful with the model, software version, exact error and step number. Keep developer passwords and private notebook files out of issue reports.

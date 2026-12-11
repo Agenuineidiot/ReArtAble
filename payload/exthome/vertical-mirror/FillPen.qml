@@ -15,6 +15,7 @@ Item {
     }
     QtObject {
         id: fillPen
+        readonly property bool endpointFill: editor.fillPercent < 100
         readonly property int tool: editor.fillPercent===100 ? 15 : 21
         readonly property int color: editor.fillPercent===100 && editor.pen ? editor.pen.color : 9
         readonly property double colorCode: {
@@ -29,3 +30,4 @@ Item {
         readonly property real thickness: 1
     }
 }
+

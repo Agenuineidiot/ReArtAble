@@ -2,7 +2,7 @@
 set -eu
 cd "$(dirname "$0")"
 xovi=/home/root/xovi
-state=/home/root/.move-drawing-tools-v1.05
+state=/home/root/.move-drawing-tools-v1.06
 stock=9a1391c4a2d26c1c364de078d37773f0464da296039097e88e475ecf807bb6b4
 patched=432d46133cfe4a329811e298f6b37912e24556adda9591afa568d638dff851f5
 stop() { echo "Stopped: $*" >&2; exit 1; }
@@ -37,4 +37,4 @@ while IFS= read -r path; do
     case "$path" in scripts/*.sh|exthome/lazy-native/filter) chmod 755 "$xovi/$path";; esac
     cmp "payload/$path" "$xovi/$path"
 done < FILES
-echo "Installed V1.05. Close your notebook and run /home/root/xovi/start."
+echo "Installed V1.06. Close your notebook and run /home/root/xovi/start."
