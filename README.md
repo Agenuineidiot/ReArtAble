@@ -4,6 +4,28 @@ Unofficial drawing tools for the **reMarkable Paper Pro Move running software 3.
 
 > **Read before installing.** You are hacking your tablet. Enabling developer mode requires a factory reset that erases locally stored files and reduces security protections. A modification or incompatible update can leave your drawing app unusable and require software recovery. Check your backups before proceeding. **Use this project at your own risk. I provide it as-is, without warranty. To the extent permitted by law, I accept no responsibility for device damage, lost drawings or data, downtime, or other losses resulting from installation, use, or removal.** This is an independent community project. See reMarkable’s own explanation of warranty coverage and developer mode. [Developer mode and its risks](https://support.remarkable.com/articles/Knowledge/Developer-mode)
 
+## Features
+
+Open a notebook and tap **… → Drawing tools** to find the tools below. For a Bézier curve, shape outline, or grid, first choose the pen, color, and thickness you want in the regular pen menu. While a preview is open, return to **Drawing tools** to find its controls.
+
+| Tool | What you can do |
+| --- | --- |
+| **Symmetry** | Choose **Mirror** for two-way reflection or **Quad** for four-way reflection. Draw a stroke and lift the pen to see its copies. Under **Adjust axis**, drag the center handle to move the dotted guide or the outer handle to rotate it in 5° steps. **Recenter** returns the axis to the document center. **Reset rotation** makes it vertical again. |
+| **Lazy Pen** | Steady freehand lines by letting the ink trail the pen tip. **Short** stays closest to your hand. **Medium** and **Long** smooth broader movements. Choose **Off** to return to ordinary drawing or to use the shape, curve, grid, or lasso tools. |
+| **Bézier** | Choose **Start curve** and tap with the pen to place anchors along a path. Adding a point adjusts the curve through its neighbor. Drag an anchor to move it, or drag a handle tip to change how the curve bends. **Done** turns the preview into an ink stroke. The handles are available during the preview. |
+| **Shapes** | Choose a circle, a stretchable oval, or a polygon with **3, 4, 5, 6, 8, or 10 sides**. Tap the page to place it. Drag the center to move it or an outer handle to resize it. Rotation snaps in 5° steps. Choose **Shape fill → Outline only** for a traced outline, or pick an opacity for a filled shape. Tap **Done** to commit it. |
+| **Grid** | Preview a square grid across the whole page, including the area below the screen on a long page. It starts at **8 cells across the shorter side**. Tap **Closer** or **Wider** to adjust spacing between 2 and 32 cells across that side. **Done** draws each line as its own ink stroke, so Undo removes one line at a time. |
+| **Lasso fill** | Choose a pen color, select an opacity, then trace around the area you want to fill. Lifting the pen closes the boundary and fills it. Turn **Lazy Short** on before choosing the opacity if you want a steadier outline. Lasso and shape fills offer **6%, 12%, 25%, 50%, 75%, and 100%**. |
+| **Refresh screen** | Clear a faint menu or drawing that lingers on the e-ink display. Tap once and let the menu close and the display refresh. Your ink stays on the page. |
+
+### Brushes and colors
+
+These options live in the regular pen color palettes.
+
+- **Wax pencil** — Select **Pencil** and a wax swatch. Light pressure lays down a faint mark. Heavier pressure and repeated passes build toward the selected color, including over dark ink. Try Wax White on black for a highlight, or layer Wax Yellow over a darker color.
+- **Sketch fountain pen** — Select **Fountain pen** and a Sketch swatch in white, black, red, or blue. Each stroke uses **12% opacity**. Draw a light construction line in one pass, then retrace the parts you want to emphasize.
+- **White shader** — Select **Shader** and its white swatch. Shade over a dark area in overlapping passes to build a gradual highlight while retaining the shader texture.
+
 ## 1. Check your device and save your drawings
 
 1. Open **Settings → General → Software** on the tablet. Check the model and software version against the first line above. Other models and firmware versions have not been validated. The installer checks the exact model, build and original drawing app. If it says **Unsupported**, stop.
