@@ -38,6 +38,8 @@ These options live in the regular pen color palettes.
 
 If developer mode is already enabled, skip the reset. Otherwise follow the official steps for your Move, complete setup after the reset, pair your account again and allow your files to sync. The same guide shows where to find your tablet’s own SSH username and password. Keep the password private. [Developer mode and SSH credentials](https://support.remarkable.com/articles/Knowledge/Developer-mode)
 
+**After enabling developer mode, we recommend turning off automatic software updates on the tablet.** Open **Settings → General → Software** and switch automatic updates off. ReArtAble V1.05 was tested on firmware **3.29.1.0**. An automatic firmware update can stop the drawing tools from working. Before updating manually, check that a ReArtAble release supports the exact version you plan to install. While updates are off, security fixes also wait until you update manually. [ReArtAble releases](https://github.com/Agenuineidiot/ReArtAble/releases)
+
 1. Connect the tablet directly to your computer by USB. On Windows open **Start → PowerShell**. On Mac open **Applications → Utilities → Terminal**. Type the following command on the **computer** and press Enter.
 
    ```sh
