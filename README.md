@@ -4,6 +4,8 @@ Unofficial drawing tools for the **reMarkable Paper Pro Move running software 3.
 
 > **Read before installing.** You are hacking your tablet. Enabling developer mode requires a factory reset that erases locally stored files and reduces security protections. A modification or incompatible update can leave your drawing app unusable and require software recovery. Check your backups before proceeding. **Use this project at your own risk. I provide it as-is, without warranty. To the extent permitted by law, I accept no responsibility for device damage, lost drawings or data, downtime, or other losses resulting from installation, use, or removal.** This is an independent community project. See reMarkable’s own explanation of warranty coverage and developer mode. [Developer mode and its risks](https://support.remarkable.com/articles/Knowledge/Developer-mode)
 
+**Planning to draw away from your computer? Install TripleTap during setup.** ReArtAble stays installed through a reboot, but the tablet starts in stock mode. Once the home screen appears, press the power button three times quickly and wait for the drawing app to reopen. You can then use ReArtAble offline until the next reboot. Waking the tablet from sleep does not require another triple press. [TripleTap installation guide](https://github.com/rmitchellscott/xovi-tripletap#installation)
+
 ## Features
 
 Open a notebook and tap **… → Drawing tools** to find the tools below. For a Bézier curve, shape outline, or grid, first choose the pen, color, and thickness you want in the regular pen menu. While a preview is open, return to **Drawing tools** to find its controls.
@@ -48,7 +50,7 @@ If developer mode is already enabled, skip the reset. Otherwise follow the offic
 
 ## 3. Install the dependencies
 
-**Required:** Xovi loads the extensions; Qt Resource Rebuilder adds the menus. Both come from the upstream reMarkable Xovi extensions release. Use the **aarch64** package. If both already work on this firmware and the resource table has been built, skip to step 4. [Dependency downloads](https://github.com/asivery/rm-xovi-extensions/releases) · [Upstream installation tutorial, through “Optional Validation”](https://github.com/asivery/rm-hacks-qmd/blob/master/INSTALL.MD)
+**Required:** Xovi loads the extensions; Qt Resource Rebuilder adds the menus. Both come from the upstream reMarkable Xovi extensions release. Use the **aarch64** package. If both already work on this firmware and the resource table has been built, go straight to the TripleTap instructions at the end of this section. [Dependency downloads](https://github.com/asivery/rm-xovi-extensions/releases) · [Upstream installation tutorial, through “Optional Validation”](https://github.com/asivery/rm-hacks-qmd/blob/master/INSTALL.MD)
 
 1. Download and unzip the dependency package on the computer. Find `install-xovi-for-rm` and `qt-resource-rebuilder.so`. Open a terminal in the folder containing those two files. On Windows you can open that folder in Explorer, type `powershell` in the address bar and press Enter. On Mac type `cd ` into Terminal, drag the folder into the window and press Enter.
 2. **On the computer**, copy both files and connect to the tablet.
@@ -70,7 +72,7 @@ If developer mode is already enabled, skip the reset. Otherwise follow the offic
    exit
    ```
 
-4. **Optional:** TripleTap lets you start Xovi from the tablet after reboot by pressing the power button three times. Follow its installation and configuration instructions if you want that shortcut. The USB launch command below also works. [TripleTap installation tutorial](https://github.com/rmitchellscott/xovi-tripletap#installation)
+4. **Install TripleTap for everyday use.** Follow the linked tutorial while your tablet is still connected. This gives you a power-button shortcut to start Xovi after a reboot, even when your computer is at home. If you skip this step and have no other on-device launcher, you will need to connect over SSH after each reboot and run `/home/root/xovi/start` before the drawing tools appear. [TripleTap installation tutorial](https://github.com/rmitchellscott/xovi-tripletap#installation)
 
 ## 4. Download and install ReArtAble
 
@@ -101,7 +103,7 @@ This package is for a fresh installation of these drawing tools. The installer c
    /home/root/xovi/start
    ```
 
-5. Open a scratch notebook. Choose a pen, color and thickness. Open **… → Drawing tools → Grid**. A square grid should preview across the page. Reopen **Drawing tools**, choose **Closer** or **Wider**, then **Done** to draw or **Cancel** to discard. Each grid line is an individual ink stroke. Once the tools work you can type `exit` and disconnect USB. After a reboot, start Xovi again using your configured launcher or the USB command above.
+5. Open a scratch notebook. Choose a pen, color and thickness. Open **… → Drawing tools → Grid**. A square grid should preview across the page. Reopen **Drawing tools**, choose **Closer** or **Wider**, then **Done** to draw or **Cancel** to discard. Each grid line is an individual ink stroke. Once the tools work you can type `exit` and disconnect USB. After your next full reboot, wait for the home screen, press the power button three times quickly, and reopen **… → Drawing tools**. For a manual fallback, connect over USB, sign in with SSH, and run `/home/root/xovi/start`. The Xovi maintainer warns that forcing automatic startup during boot can cause a boot loop. [Xovi startup guidance](https://github.com/asivery/rm-xovi-extensions#disclaimers)
 
 ## Removal and recovery
 
