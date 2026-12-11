@@ -40,6 +40,21 @@ These options live in the regular pen color palettes.
 - **Sketch fountain pen** — Select **Fountain pen** and a Sketch swatch in white, black, red, or blue. Each stroke uses **12% opacity**. Draw a light construction line in one pass, then retrace the parts you want to emphasize.
 - **White shader** — Select **Shader** and its white swatch. Shade over a dark area in overlapping passes to build a gradual highlight while retaining the shader texture.
 
+## Install with Codex
+
+If you are new to terminal commands, Codex can guide you through the same installation described below. Use the desktop app on the computer connected to your tablet. A Free account can try this. A first-time setup may take more than one session, especially if the USB connection needs troubleshooting. [Get Codex](https://openai.com/codex/) · [Codex plans and usage](https://learn.chatgpt.com/docs/pricing)
+
+1. **Back up your drawings first.** If developer mode is off, enabling it factory-resets your tablet. Check that you can open your important notebooks from your backup before starting. If developer mode is already on, tell Codex so you can skip the reset.
+2. **Download the ReArtAble ZIP** from the release page on your computer and extract it. Open Codex, sign in, and select the extracted folder containing both **README.md** and **install.sh** as your project. [ReArtAble releases](https://github.com/Agenuineidiot/ReArtAble/releases)
+3. **Connect the tablet** with a USB cable that supports data. Start a new chat in that project and paste this message:
+
+   > Help me install this ReArtAble release. I’m new to terminal commands. Read the README in this folder and guide me one step at a time. First help me check my tablet model, software version, and backup. If developer mode is off, explain the factory reset and wait for me to enable it myself. Once connected, verify the exact firmware build. Check whether Xovi, Qt Resource Rebuilder, and TripleTap are already working. Explain any changes and ask me before installing anything or reloading the drawing app. Use the linked upstream instructions for missing dependencies and this release’s packaged installer. Run its compatibility check first and stop if it fails. If an earlier version is installed, identify it before removing anything. Help me verify the Drawing tools menu and explain how to start Xovi after reboot.
+
+4. **Keep your developer password private.** If SSH asks for it, type it yourself into the password prompt on your computer. If Codex cannot show an interactive prompt, ask it to walk you through that step in a local terminal. Never paste the password into chat or a GitHub issue.
+5. **Check the result on the tablet.** Open a notebook and tap **… → Drawing tools**. For everyday use after a reboot, wait for the home screen and triple-press the power button to start Xovi once TripleTap is installed.
+
+If your Codex allowance runs out, resume the same chat after it resets. Ask: **“Check what is already installed and tell me the next unfinished step before making changes.”** You can also continue with the numbered manual instructions below.
+
 ## 1. Check your device and save your drawings
 
 1. Open **Settings → General → Software** on the tablet. Check the model and software version against the first line above. Other models and firmware versions have not been validated. The installer checks the exact model, build and original drawing app. If it says **Unsupported**, stop.
