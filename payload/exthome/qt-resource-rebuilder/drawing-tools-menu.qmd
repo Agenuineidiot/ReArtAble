@@ -1,0 +1,125 @@
+AFFECT [[11704595946725378272]]
+TRAVERSE [[454089850271038938]]#[[6504254477]] > [[254480451320573660]]#[[16710723433319324941]] > [[14125623155555875541]]#[[233724020048228]]
+LOCATE BEFORE ALL
+INSERT {
+ArkControls.FoldoutItem {
+    id: drawingEntry
+    label: "Drawing tools"
+    iconSource: "qrc:/ark/icons/pencil"
+    function glyph(action) {
+        var nativeIcons = {"Off":"radio_off","Done":"checkmark","Done adjusting":"checkmark",
+                           "Outline only":"radio_off","Cancel lasso":"x","Cancel":"x","Retry":"redo","Reset rotation":"rotate","Refresh screen":"rotate"}
+        if (nativeIcons[action]) return "qrc:/ark/icons/" + nativeIcons[action]
+        var toolIcons = {"Symmetry":"symmetry","Mirror":"symmetry","Quad":"quad","Adjust axis":"axis",
+                         "Recenter":"center","Bézier":"bezier","Start curve":"bezier","Lazy Pen":"lazy",
+                         "Lazy Short":"short","Short":"short","Medium":"medium","Long":"long",
+                         "Grid":"grid","Closer":"grid","Wider":"grid","Shape fill":"shape-fill","Lasso fill":"lasso","Shapes":"shape","Circle":"circle","Oval":"oval","Polygons":"polygons",
+                         "3-sided":"polygon-3","4-sided":"polygon-4","5-sided":"polygon-5",
+                         "6-sided":"polygon-6","8-sided":"polygon-8","10-sided":"polygon-10"}
+        if (/^\d+%$/.test(action)) toolIcons[action]="opacity-" + parseInt(action)
+        return "file:///home/root/xovi/exthome/vertical-mirror/drawing-icons/" + toolIcons[action] + ".svg"
+    }
+    objectName: "moveDrawingToolsEntry"
+    Layout.fillWidth: true
+    focusPolicy: Qt.NoFocus
+    function controller(item) {
+        if (!item || !item.visible) return null
+        if (item.objectName === "moveDrawingToolsController") return item
+        for (var i=0; i<item.children.length; ++i) {
+            var found=controller(item.children[i])
+            if (found) return found
+        }
+        return null
+    }
+    onClicked: {
+        var target=controller(drawingEntry.Window.window.contentItem)
+        if (target) stackView.push(drawingPage,{backend:target,group:target.gridActive ? "Grid" : target.shapeActive ? "Shapes" : target.curveActive ? "Bézier" : target.editing ? "Symmetry" : ""})
+        else console.warn("Drawing tools controller unavailable")
+    }
+    Component {
+        id: drawingPage
+        ColumnLayout {
+            id: drawingList
+            required property var backend
+            required property string group
+            spacing: 0
+            Repeater {
+                model: drawingList.group === "" && drawingList.backend.lassoActive ? ["Cancel lasso"] :
+                       drawingList.group === "Grid" ? ["Closer","Wider",drawingList.backend.gridFailed ? "Retry" : "Done","Cancel"] :
+                       drawingList.group === "Lasso fill" ? ["Lazy Short","6%","12%","25%","50%","75%","100%"] :
+                       drawingList.group === "" ? ["Symmetry","Lazy Pen","Bézier","Shapes","Grid","Lasso fill","Refresh screen"] :
+                       drawingList.group === "Shapes" && !drawingList.backend.shapeActive ? ["Circle","Oval","Polygons"] :
+                       drawingList.group === "Shape fill" ? ["Outline only","6%","12%","25%","50%","75%","100%"] :
+                       drawingList.group === "Shapes" && drawingList.backend.shapeActive ? [drawingList.backend.curveFailed ? "Retry" : "Done","Shape fill","Cancel"] :
+                       drawingList.group === "Polygons" ? ["3-sided","4-sided","5-sided","6-sided","8-sided","10-sided"] :
+                       drawingList.group === "Symmetry" && drawingList.backend.editing ? ["Done adjusting","Recenter","Reset rotation"] :
+                       drawingList.group === "Symmetry" ? ["Off","Mirror","Quad","Adjust axis","Recenter","Reset rotation"] :
+                       drawingList.group === "Lazy Pen" ? ["Off","Short","Medium","Long"] : drawingList.backend.curveActive ? [drawingList.backend.curveFailed ? "Retry" : "Done","Cancel"] : ["Start curve"]
+                delegate: ArkControls.FoldoutItem {
+                    required property string modelData
+                    required property int index
+                    label: modelData === "Closer" ? "Closer (" + drawingList.backend.gridDivisions + " cells)" : modelData === "Lazy Short" ? (drawingList.backend.lassoLazyShort ? "Lazy Short (On)" : "Lazy Short (Off)") : modelData
+                    id: menuRow
+                    readonly property string glyphUrl: drawingEntry.glyph(modelData)
+                    readonly property bool customGlyph: glyphUrl.indexOf("file:") === 0
+                    // Keep the native RowLayout icon cell occupied for custom glyphs.
+                    iconSource: customGlyph ? "qrc:/ark/icons/pencil" : glyphUrl
+                    readonly property Item iconCell: contentItem.children[0].children[0]
+                    Binding {
+                        target: menuRow.iconCell
+                        property: "opacity"
+                        value: 0
+                        when: menuRow.customGlyph
+                    }
+                    Image {
+                        parent: menuRow.contentItem
+                        x: parent.children[0].x + menuRow.iconCell.x
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: menuRow.tokens.content.icon.idle.sizing
+                        height: width
+                        sourceSize.width: width
+                        sourceSize.height: height
+                        source: menuRow.customGlyph ? menuRow.glyphUrl : ""
+                        visible: menuRow.customGlyph
+                        fillMode: Image.PreserveAspectFit
+                    }
+                    Layout.fillWidth: true
+                    focusPolicy: Qt.NoFocus
+                    selected: drawingList.group === "Shape fill" ? (parseInt(modelData) || 0) === drawingList.backend.shapeFillPercent :
+                              drawingList.group === "Lasso fill" ? (modelData === "Lazy Short" ? drawingList.backend.lassoLazyShort : parseInt(modelData) === drawingList.backend.lassoPercent) :
+                              drawingList.group === "Symmetry" && !drawingList.backend.editing ? [0,2,4].indexOf(drawingList.backend.mode) === index :
+                              drawingList.group === "Lazy Pen" ? [0,1,3,2].indexOf(drawingList.backend.lazyMode) === index : false
+                    enabled: !!drawingList.backend &&
+                             !(modelData === "Lasso fill" && drawingList.backend.lazyMode) &&
+                             !(modelData === "Grid" && drawingList.backend.lazyMode) &&
+                             !(drawingList.group === "Grid" && ((modelData === "Closer" && (drawingList.backend.gridLocked || drawingList.backend.gridDivisions>=32)) || (modelData === "Wider" && (drawingList.backend.gridLocked || drawingList.backend.gridDivisions<=2)))) &&
+                             !((modelData === "Done" || modelData === "Retry") && !(drawingList.group === "Grid" ? drawingList.backend.gridReady : drawingList.backend.curveReady)) &&
+                             !(drawingList.group === "Symmetry" && index >= 3 && !drawingList.backend.mode) &&
+                             !((modelData === "Start curve" || modelData === "Shapes") && drawingList.backend.lazyMode)
+                    onClicked: {
+                        if (modelData === "Grid" || drawingList.group === "Grid") {
+                            if (drawingList.backend.gridChoice(modelData) && modelData !== "Closer" && modelData !== "Wider") root.toolbar.closeFoldout()
+                        } else if (modelData === "Shape fill") stackView.push(drawingPage,{backend:drawingList.backend,group:modelData})
+                        else if (drawingList.group === "Shape fill") {
+                            drawingList.backend.shapeFillPercent = parseInt(modelData) || 0
+                            drawingList.backend.shapeFillProfile = root.toolbar.toolbarProvider.colorProfile
+                            stackView.pop()
+                        } else if (modelData === "Lazy Short") {
+                            drawingList.backend.lassoLazyShort = !drawingList.backend.lassoLazyShort
+                        } else if (drawingList.group === "Lasso fill" || modelData === "Cancel lasso") {
+                            if (drawingList.backend.toggleLasso(parseInt(modelData),root.toolbar.toolbarProvider.colorProfile)) root.toolbar.closeFoldout()
+                        } else if (modelData === "Refresh screen") {
+                            var pageLoader = drawingList.backend.parent
+                            root.toolbar.closeFoldout()
+                            pageLoader.requestScreenRefresh()
+                        } else if (drawingList.group === "" || modelData === "Polygons") stackView.push(drawingPage,{backend:drawingList.backend,group:modelData})
+                        else if (drawingList.backend.applyChoice(drawingList.group,modelData)) root.toolbar.closeFoldout()
+                    }
+                }
+            }
+        }
+    }
+}
+}
+END TRAVERSE
+END AFFECT

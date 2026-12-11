@@ -1,0 +1,52 @@
+#!/bin/sh
+set -eu
+dir=/run/rm-lazy-pen
+drop=/run/systemd/system/xochitl.service.d/91-lazy-pen.conf
+if [ "${1:-}" = restore ]; then
+    rm -f "$dir/ready" "$dir/mode"
+    if [ -f "$drop" ]; then
+        rm -f "$drop"
+        systemctl daemon-reload
+        systemctl reset-failed xochitl
+        systemctl restart xochitl
+    fi
+    exit 0
+fi
+[ ! -e "$drop" ]
+rm -f "$dir/ready"
+mkdir -p "$dir"
+printf '[General]\nmode=0\n' > "$dir/selection.ini"
+/home/root/xovi/exthome/lazy-native/filter check
+/home/root/xovi/exthome/lazy-native/filter selectable > "$dir/input.log" &
+proxy=$!
+trap 'kill "$proxy" 2>/dev/null || true' EXIT
+for i in 1 2 3 4 5; do
+    sys=$(sed -n 's/^virtual=\([^ ]*\).*/\1/p' "$dir/input.log")
+    [ -n "$sys" ] && break
+    sleep 1
+done
+case "$sys" in input[0-9]*) ;; *) exit 2;; esac
+for ev in /sys/devices/virtual/input/"$sys"/event*; do [ -d "$ev" ]; done
+node=/dev/input/${ev##*/}
+[ -c "$node" ]
+virt=$(stat -Lc '%t:%T' "$node")
+raw=$(stat -Lc '%t:%T' /dev/input/event2)
+[ "$virt" != "$raw" ]
+mkdir -p /run/systemd/system/xochitl.service.d
+printf '[Service]\nBindReadOnlyPaths=%s:/dev/input/event2\n' "$node" > "$drop"
+systemctl daemon-reload
+systemctl reset-failed xochitl
+        systemctl restart xochitl
+for i in $(seq 1 20); do
+    pid=$(systemctl show -p MainPID --value xochitl)
+    n=0
+    for fd in /proc/"$pid"/fd/*; do
+        id=$(stat -Lc '%t:%T' "$fd" 2>/dev/null || true)
+        [ "$id" != "$raw" ] || exit 3
+        if [ "$id" = "$virt" ]; then n=$((n+1)); fi
+    done
+    if [ "$n" = 1 ]; then printf 1 > "$dir/ready"; echo "Verified native Marker routing"; wait "$proxy"; exit 0; fi
+    [ "$n" = 0 ] || exit 4
+    sleep 1
+done
+exit 5

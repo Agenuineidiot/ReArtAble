@@ -1,0 +1,98 @@
+# Move Drawing Tools · V1.05
+
+Unofficial drawing tools for the **reMarkable Paper Pro Move running software 3.29.1.0, build 20261028104944**. The release uses the native drawing app and Xovi. It includes mirror and four-way symmetry, editable Bézier previews, Lazy Pen smoothing, shapes, lasso and shape fills, full-page grids, screen refresh, wax pencil colors, translucent Sketch fountain pen colors, and white shading.
+
+> **Read before installing.** You are hacking your tablet. Enabling developer mode requires a factory reset that erases locally stored files and reduces security protections. A modification or incompatible update can leave your drawing app unusable and require software recovery. Check your backups before proceeding. **Use this project at your own risk. I provide it as-is, without warranty. To the extent permitted by law, I accept no responsibility for device damage, lost drawings or data, downtime, or other losses resulting from installation, use, or removal.** This is an independent community project. See reMarkable’s own explanation of warranty coverage and developer mode. [Developer mode and its risks](https://support.remarkable.com/articles/Knowledge/Developer-mode)
+
+## 1. Check your device and save your drawings
+
+1. Open **Settings → General → Software** on the tablet. Check the model and software version against the first line above. Other models and firmware versions have not been validated. The installer checks the exact model, build and original drawing app. If it says **Unsupported**, stop.
+2. Let your notebooks finish syncing. Open important documents in the desktop app to check that the latest pages arrived. Export important drawings to your computer as an additional backup. Unsynced files on the tablet can be lost during the reset. [Sync help](https://support.remarkable.com/articles/Knowledge/Help-with-sync-and-the-reMarkable-cloud)
+3. Read the recovery guide before making changes. Have a computer, a USB-C **data** cable, your reMarkable account login and sufficient battery power available. [Official software recovery guide](https://support.remarkable.com/articles/Knowledge/Software-recovery)
+
+## 2. Enable developer mode and connect
+
+If developer mode is already enabled, skip the reset. Otherwise follow the official steps for your Move, complete setup after the reset, pair your account again and allow your files to sync. The same guide shows where to find your tablet’s own SSH username and password. Keep the password private. [Developer mode and SSH credentials](https://support.remarkable.com/articles/Knowledge/Developer-mode)
+
+1. Connect the tablet directly to your computer by USB. On Windows open **Start → PowerShell**. On Mac open **Applications → Utilities → Terminal**. Type the following command on the **computer** and press Enter.
+
+   ```sh
+   ssh root@10.11.99.1
+   ```
+
+2. On a first connection to your own USB-connected tablet, SSH may ask whether to trust its host key. Check the device you connected, then type `yes` and press Enter. If SSH instead warns that an existing key **changed**, stop and verify why before proceeding.
+3. Enter the tablet’s **developer password** and press Enter. Password characters stay invisible as you type. A prompt such as `root@...` means subsequent commands run **on the tablet**. Type `exit` to return to the computer.
+4. If the connection times out, unlock the tablet and try a known data cable. If Windows says `ssh` or `scp` is unrecognized, install **OpenSSH Client** under Windows Optional Features. [Microsoft OpenSSH guide](https://learn.microsoft.com/windows-server/administration/openssh/openssh_install_firstuse)
+
+## 3. Install the dependencies
+
+**Required:** Xovi loads the extensions; Qt Resource Rebuilder adds the menus. Both come from the upstream reMarkable Xovi extensions release. Use the **aarch64** package. If both already work on this firmware and the resource table has been built, skip to step 4. [Dependency downloads](https://github.com/asivery/rm-xovi-extensions/releases) · [Upstream installation tutorial, through “Optional Validation”](https://github.com/asivery/rm-hacks-qmd/blob/master/INSTALL.MD)
+
+1. Download and unzip the dependency package on the computer. Find `install-xovi-for-rm` and `qt-resource-rebuilder.so`. Open a terminal in the folder containing those two files. On Windows you can open that folder in Explorer, type `powershell` in the address bar and press Enter. On Mac type `cd ` into Terminal, drag the folder into the window and press Enter.
+2. **On the computer**, copy both files and connect to the tablet.
+
+   ```sh
+   scp -O install-xovi-for-rm qt-resource-rebuilder.so root@10.11.99.1:/home/root/
+   ssh root@10.11.99.1
+   ```
+
+3. **On the tablet**, run each line below in order. Wait for each command to finish. Stop on an error. Creating the resource table can take time and may restart the drawing app.
+
+   ```sh
+   cd /home/root
+   chmod +x install-xovi-for-rm
+   ./install-xovi-for-rm
+   mkdir -p xovi/extensions.d xovi/exthome/qt-resource-rebuilder
+   mv qt-resource-rebuilder.so xovi/extensions.d/
+   xovi/rebuild_hashtable
+   exit
+   ```
+
+4. **Optional:** TripleTap lets you start Xovi from the tablet after reboot by pressing the power button three times. Follow its installation and configuration instructions if you want that shortcut. The USB launch command below also works. [TripleTap installation tutorial](https://github.com/rmitchellscott/xovi-tripletap#installation)
+
+## 4. Download and install Move Drawing Tools
+
+This package is for a fresh installation of these drawing tools. The installer checks for conflicting files before it writes anything. Owners of a development build should keep their existing restore snapshot. The renderer is built from a copy of the tablet’s own application and verified against the tested result.
+
+1. At the top of this GitHub repository, open **Code → Download ZIP**. Extract the ZIP. Open the extracted folder that directly contains **install.sh**. Open PowerShell or Terminal **in that folder**, as in step 3 above.
+2. Close any open notebook on the tablet. Finish or cancel pending shape and curve previews. **On the computer**, run each line below. The first command prepares an upload folder; the second copies the package. The letter in `-O` is a capital O.
+
+   ```sh
+   ssh root@10.11.99.1 "mkdir -p /home/root/move-tools-package-v1.05"
+   scp -O -r payload FILES PACKAGE.sha256 renderer-delta.sh install.sh uninstall.sh root@10.11.99.1:/home/root/move-tools-package-v1.05/
+   ssh root@10.11.99.1
+   ```
+
+3. **On the tablet**, check compatibility and package integrity first.
+
+   ```sh
+   cd /home/root/move-tools-package-v1.05
+   sh install.sh --check
+   ```
+
+   Continue only after **Compatibility and package checks passed.** A mismatch means stop. Changing the version or checksum in the script can let incompatible code run.
+
+4. **On the tablet**, install and start the tools. Wait for the **Installed V1.05** message before starting Xovi. Starting Xovi reloads the drawing app.
+
+   ```sh
+   sh install.sh
+   /home/root/xovi/start
+   ```
+
+5. Open a scratch notebook. Choose a pen, color and thickness. Open **… → Drawing tools → Grid**. A square grid should preview across the page. Reopen **Drawing tools**, choose **Closer** or **Wider**, then **Done** to draw or **Cancel** to discard. Each grid line is an individual ink stroke. Once the tools work you can type `exit` and disconnect USB. After a reboot, start Xovi again using your configured launcher or the USB command above.
+
+## Removal and recovery
+
+- **To return to the stock app for this session**, close your notebook, connect by USB, sign in with SSH, then run `/home/root/xovi/stock`. This also disables other active Xovi extensions for that session.
+- **To uninstall this package**, close your notebook, sign in with SSH, and run the command below on the tablet. It returns to the stock app and removes the files recorded by this installer. Xovi, Qt Resource Rebuilder, and TripleTap have their own upstream uninstall procedures. The upload folder can be kept for future use.
+
+  ```sh
+  sh /home/root/.move-drawing-tools-v1.05/uninstall.sh
+  ```
+
+- **If the screen goes blank after starting Xovi**, try the stock command over USB first. If the tablet is unresponsive, use the manufacturer’s recovery instructions and review the data-loss warning. [Software recovery](https://support.remarkable.com/articles/Knowledge/Software-recovery)
+- **After a firmware update**, return to stock and wait for a release tested against your new version. Keep copies of important artwork. Mod-specific colors and effects can render differently in other apps or without the extension.
+
+## Release verification
+
+The installed V1.05 feature set was tested on a Paper Pro Move. The public package was assembled from that snapshot. The renderer delta was applied to the matching stock binary on a computer and reproduced the exact installed renderer hash. A clean installation of this public installer on a second tablet is still unverified. Reports are most useful with the model, software version, exact error and step number. Keep developer passwords and private notebook files out of issue reports.

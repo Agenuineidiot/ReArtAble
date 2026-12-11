@@ -1,0 +1,57 @@
+AFFECT [[11806562588218124596]]
+TRAVERSE [[8397993708429497603]]
+LOCATE AFTER ALL
+INSERT {
+Loader {
+    id: drawingPageLoader
+    objectName: "shapeTimingPageLoader"
+    property var timingFramebuffer: EPFramebuffer
+    anchors.fill: parent
+    z: 900
+    property var symmetryHost: root
+    function requestScreenRefresh() {
+        refreshWaitTimeout.stop()
+        refreshAfterDismissal.restart()
+    }
+    function repaintRefreshArea(cleanup) {
+        var viewport = root.viewport
+        if (!visible || !viewport || viewport.width <= 0 || viewport.height <= 0) return
+        viewport.markDirty(Qt.rect(0, 0, viewport.width, viewport.height))
+        if (cleanup) EPFramebuffer.scheduleGhostRemoval()
+        viewport.requestRepaintDirty()
+    }
+    Timer {
+        id: refreshAfterDismissal
+        interval: 500
+        repeat: false
+        onTriggered: {
+            refreshWaitTimeout.restart()
+            drawingPageLoader.repaintRefreshArea(false)
+        }
+    }
+    Timer {
+        id: refreshWaitTimeout
+        interval: 1500
+        onTriggered: drawingPageLoader.repaintRefreshArea(true)
+    }
+    Connections {
+        target: EPFramebuffer
+        enabled: refreshWaitTimeout.running
+        function onFramebufferUpdated() {
+            refreshWaitTimeout.stop()
+            Qt.callLater(drawingPageLoader.repaintRefreshArea, true)
+        }
+    }
+    property var selectedPen: documentViewTools.activePen
+    property QtObject waxCurvePen: QtObject {
+        property int tool: strokeHandler.lineTool
+        property int color: documentViewTools.activePen.color
+        property double colorCode: documentViewTools.activePen.colorCode
+        property real thickness: strokeHandler.waxPencilActive ? strokeHandler.waxPencilThickness : documentViewTools.activePen.thickness
+    }
+    property var bezierPen: selectedPen && selectedPen.tool !== strokeHandler.lineTool ? waxCurvePen : selectedPen
+    source: "file:///home/root/xovi/exthome/vertical-mirror/SymmetryOverlay.qml"
+}
+}
+END TRAVERSE
+END AFFECT
